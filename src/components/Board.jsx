@@ -1,33 +1,58 @@
 export default function Board({ robot, walls }) {
-    const size = 5;
-    const rows = [];
+  const size = 5;
 
-    for (let r = size; r >= 1; r--) {
-        const cols = [];
-        for (let c = 1; c <= size; c++) {
-            const isRobot = robot && robot.row === r && robot.col === c;
-            const isWall = walls.some((w) => w.row === r && w.col === c);
-            cols.push(
-                <td key={`${r}-${c}`}
-                style = {{
-                    width: "50px",
-                    height: "50px",
-                    textAlign: "center",
-                    border: "1px solid black",
-                    backgroundColor: isRobot ? "lightgreen" : isWall ? "gray": "white",
-                }}>
-                    {isRobot ? robot.facing[0] : isWall ? "X" : ""}
-                </td>       
-            );
-        }
-        rows.push(<tr key={r}>{cols}</tr>);
-    }
+  return (
+    <div className="flex justify-center">
 
-    return (
-        <div style={{ display: "flex", justifyContent: "center" }}>
-            <table style={{ borderCollapse: "collapse", margin: "20px" }}>
-                <tbody>{rows}</tbody>
-            </table> 
-        </div>
-    );
-}  
+      {/* CONTENEDOR TABLERO */}
+      <div
+        className="
+          grid grid-cols-5 gap-3
+          p-6
+          rounded-3xl
+          bg-slate-900/60
+          backdrop-blur-xl
+          shadow-inner
+        "
+      >
+        {[...Array(size * size)].map((_, i) => {
+          const row = size - Math.floor(i / size);
+          const col = (i % size) + 1;
+
+          const isRobot =
+            robot && robot.row === row && robot.col === col;
+
+          const isWall =
+            walls.some((w) => w.row === row && w.col === col);
+
+          return (
+            <div
+              key={`${row}-${col}`}
+              className={`
+                w-16 h-16
+                rounded-xl
+                flex items-center justify-center
+                text-xl font-bold
+
+                transition-all duration-200
+
+                ${
+                  isWall
+                    ? "bg-red-500/70 shadow-md"
+                    : "bg-slate-800 hover:bg-slate-700 hover:scale-105 hover:shadow-lg"
+                }
+              `}
+            >
+              {isRobot && (
+                <span className="animate-bounce drop-shadow-[0_0_10px_cyan]">
+                  🤖
+                </span>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
